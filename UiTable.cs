@@ -450,7 +450,7 @@ namespace AutoExploreExtended
         internal static void Guard(Action action)
         {
             try { action(); }
-            catch (Exception e) { UnityEngine.Debug.LogException(e); }
+            catch (Exception e) { UnityEngine.Debug.LogException(e); Support.BugReport.Note(e); }
         }
     }
 }

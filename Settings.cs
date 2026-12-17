@@ -48,7 +48,7 @@ namespace AutoExploreExtended
                     string name = g.Key;
                     if (g.Key == "General") list.AddRange(Take("Exploration"));
                     if (g.Key == "Performance") { list.AddRange(debug); list.AddRange(Take("Debug")); debug = null; }
-                    if (g.Key == "Restrictions") { list.AddRange(Take("Materials")); name = "Filters"; }
+                    if (g.Key == "Restrictions") { list.AddRange(Take("Materials")); list.AddRange(Take("Pickup filter")); name = "Filters"; }
                     tabs.Add((name, list));
                 }
                 if (debug != null && debug.Count > 0) tabs.Add(("Debug", debug));
@@ -81,7 +81,7 @@ namespace AutoExploreExtended
             var rows = new List<UiRow> { new UiRow { Label = "", Tabs = tabs.Select(t => L.T(t.name)).ToArray(), ActiveTab = tab, TabClick = Show } };
             string section = null;
             bool ours = tab == tabs.Count - 1;
-            bool materials = false;
+            bool materials = false, pickup = false;
             bool headings = ours || tabs[tab].entries.Select(x => x.Definition.Section).Distinct().Count() > 1;
             if (tabs[tab].name == "Multi-tool") // presets live in their own file; the cycle settings follow
             {
@@ -94,6 +94,11 @@ namespace AutoExploreExtended
                 if (e.Definition.Section == "Materials" && e.ConfigFile == own)
                 {
                     if (!materials) { materials = true; rows.Add(new UiRow { Label = L.T("Materials"), Heading = true, Section = true }); rows.AddRange(Materials.Rows(() => Show(tab))); }
+                    continue;
+                }
+                if (PickupFilter.Handles(e) && e.ConfigFile == own)
+                {
+                    if (!pickup) { pickup = true; rows.Add(new UiRow { Label = L.T("Pickup filter"), Heading = true, Section = true }); rows.AddRange(PickupFilter.Rows(() => Show(tab))); }
                     continue;
                 }
                 if (headings && e.Definition.Section != section)
@@ -206,12 +211,12 @@ namespace AutoExploreExtended
                 }, Shown(v));
 
             if (NamedRestrictions.Handles(e))
-                return Value(e, NamedRestrictions.ActiveName(e), r => NamedRestrictions.Manage(e, Name(e), L.T(e.Description?.Description), () => Show(tab)));
+                return Value(e, NamedRestrictions.ActiveName(e), r => NamedRestrictions.Manage(e, Name(e), Restrictions.Hint(e), () => Show(tab)));
 
             if (v is string)
                 return Value(e, Short((string)v), r =>
                     TextArea.Open(Name(e), (string)e.BoxedValue, text => { e.BoxedValue = text; Restrictions.Reload(); UiTable.SetCell(r, 1, Short(text)); },
-                        L.T(e.Description?.Description), Restrictions.For(e)));
+                        Restrictions.For(e) != null ? Restrictions.Hint(e) : L.T(e.Description?.Description), Restrictions.For(e)));
 
             return new UiRow { Label = Name(e), Cells = new[] { "", v?.ToString() ?? "", "" } };
         }

@@ -12,8 +12,26 @@ namespace AutoExploreExtended
     // the lists only at startup, so after a save its IgnoreList is rebuilt from the config entries).
     internal static class Restrictions
     {
-        // Names are words: letters, digits, spaces, and the punctuation Elin names use ("metal block(copper)").
-        private static readonly Regex Bad = new Regex(@"[^\p{L}\p{N}\s,()'\-.&]");
+        // Names are words: letters, digits, spaces, and the punctuation Elin names use ("metal block(copper)"), plus
+        // AutoExplore's wildcard * and the quality stars it can match ("*hammer*", "☆*").
+        private static readonly Regex Bad = new Regex(@"[^\p{L}\p{N}\s,()'\-.&*☆★]");
+
+        internal static bool IsPattern(string entry) => entry.IndexOf('*') >= 0;
+
+        // Wildcard matching with AutoExplore's own rules (its IgnoreNames.Wildcards); null when no entry is a pattern.
+        internal static Regex Patterns(IEnumerable<string> entries)
+        {
+            var pats = entries.Where(IsPattern).ToList();
+            if (pats.Count == 0) return null;
+            try { return IgnoreNames.Wildcards(pats); } catch { return null; }
+        }
+
+        // Hint under a list editor: AutoExplore's description, plus the wildcard tip when it doesn't already give it.
+        internal static string Hint(ConfigEntryBase e)
+        {
+            string d = L.T(e.Description?.Description ?? "");
+            return d.Contains("*") ? d : (d + " " + L.T("* matches any text (e.g. *hammer*).")).Trim();
+        }
 
         internal static TextAreaOptions For(ConfigEntryBase e)
         {
@@ -39,8 +57,15 @@ namespace AutoExploreExtended
                 },
                 Warn = text =>
                 {
-                    var keys = new HashSet<string>(choices().Concat(atOpen).Select(IgnoreNames.Key));
-                    var unknown = TextArea.Entries(text).Where(n => !keys.Contains(IgnoreNames.Key(n))).ToList();
+                    var keys = new HashSet<string>(choices().Concat(atOpen).Concat(Useful(e, cfg, choices())).Select(IgnoreNames.Key));
+                    // A pattern is "seen" when it matches at least one known name.
+                    bool Seen(string n)
+                    {
+                        if (!IsPattern(n)) return keys.Contains(IgnoreNames.Key(n));
+                        var rx = Patterns(new[] { n });
+                        return rx == null || keys.Any(k => rx.IsMatch(k));
+                    }
+                    var unknown = TextArea.Entries(text).Where(n => !Seen(n)).ToList();
                     return unknown.Count == 0 ? null : L.F("Not seen here (kept anyway): {0}", string.Join(", ", unknown.Take(6)) + (unknown.Count > 6 ? "…" : ""));
                 },
                 Choices = () => new List<(string, List<string>)>

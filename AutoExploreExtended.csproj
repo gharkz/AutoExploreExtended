@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
-    <Version>1.2.4</Version>
+    <Version>1.3.0</Version>
     <Title>AutoExplore Extended</Title>
     <ElinDir Condition="'$(ElinDir)' == ''">X:\SteamLibrary\steamapps\common\Elin</ElinDir>
     <AutoExploreDll Condition="'$(AutoExploreDll)' == ''">X:\SteamLibrary\steamapps\workshop\content\2135150\3365829584\Elin_AutoExplore.dll</AutoExploreDll>
@@ -10,7 +10,8 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>
-    
+    <!-- Held out until the flam blast-tool split (AEX owns flam/mega flam, PSI registers Psi-Blast). -->
+    <Compile Remove="PsiBlast.cs" />
     <Reference Include="Elin_AutoExplore"><HintPath>$(AutoExploreDll)</HintPath><Private>false</Private></Reference>
     <Reference Include="0Harmony"><HintPath>$(ElinDir)\BepInEx\core\0Harmony.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="BepInEx.Core"><HintPath>$(ElinDir)\BepInEx\core\BepInEx.Core.dll</HintPath><Private>false</Private></Reference>

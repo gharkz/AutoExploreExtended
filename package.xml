@@ -12,21 +12,21 @@ Requires [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3365829584]
 
 Extends AutoExplore to use more tools, and adds a settings window for all of it. Select one of the newly supported tools, start AutoExplore as usual, and it works the whole map.
 
-Multi-tool mode: chop, reap, mine, dig, shear and unlock in a single pass, with AutoExplore swapping to your best tool for every job. No more running the same map once per tool.
+Multi-tool mode: chop, reap, mine, dig, shear and unlock in a single pass, with AutoExplore swapping to your best tool for every job.
 
 Tools
 - Crowbar or lockpick: opens locked containers you may legally open (chests, clam shells and the like).
 - Practice chests: with a crowbar or lockpick, works every practice chest on the map. No pry damage, no lockpick charges used.
 - Shears: shears every shearable animal.
 - Shovel: digs floors and tracks. Platforms are skipped by default, since digging one out from under you can leave you stuck.
-- Optional: dig tracks while mining, swapping to your best shovel and back.
+- Optional: dig tracks while mining.
 
 Multi-tool mode
 - Named presets pick the tools: sickle, axe, pickaxe, shovel, shears, lockpick, crowbar. The sickle goes first on anything it can reap; lockpicks go before the crowbar.
 - Tool in Hand: whatever you're holding also does its usual jobs on top of the preset.
-- Pickaxe &amp; Axe Work: objects (trees, rocks), walls, or both. Tool choice follows the game's own rules.
-- Lawnmower path: lanes as wide as your sight, then nearest-first for stragglers. Seen animals within a few tiles go first.
-- Cycle presets on AutoExplore's mode key, or a key of their own. Reorder them with the arrows.
+- Pickaxe &amp; Axe Work: objects (trees, rocks), walls, or both.
+- Lawnmower path: lanes as wide as your sight, then nearest-first for stragglers.
+- Cycle presets on AutoExplore's mode key, or a key of their own.
 
 Settings window
 - System > Mod > AutoExplore Extended, or middle-click yourself.
@@ -35,6 +35,8 @@ Settings window
 Filters
 - Named restriction lists for gathering, mining and pickup; switch between them any time.
 - Per-tool material filters, with a checklist editor and common things to skip.
+- Pickup filter by item kind: leave heavy loot behind, or pick up only what you list.
+- Wildcards work in every list: *hammer* matches anything with "hammer" in its name.
 
 Also
 - At home (optional): also harvest wild things on tiles you've changed; walls and floors only from a per-base whitelist.
@@ -62,20 +64,22 @@ AutoExploreが使える道具を増やし、設定画面を追加します。新
 - 練習用の箱：マップ上の練習用の箱をすべて解錠。壊さず、回数も消費しません。
 - ハサミ：毛を刈れる動物をすべて刈ります。
 - シャベル：床と線路を掘ります。足場は初期設定で掘りません（動けなくなるため）。
-- オプション：採掘中に線路も掘ります（最良のシャベルに持ち替えて戻します）。
+- オプション：採掘中に線路も掘ります。
 
 マルチツール
 - プリセットで道具を選択。鎌で刈れるものは鎌が優先、ロックピックはバールより先。
 - 手に持った道具：持っている道具もプリセットに加えていつもの作業をします。
 - つるはしと斧の作業：物（木・岩）、壁、または両方。
-- 芝刈りルート：視界の幅の列で巡回。近くの見える動物は優先。
-- AutoExploreのモードキーか専用キーで切り替え、矢印で並べ替え。
+- 芝刈りルート：視界の幅の列で巡回。
+- AutoExploreのモードキーか専用キーで切り替え。
 
 設定画面
 - システム＞MOD、または自分を中クリック。全設定を一か所で、変更はすぐ反映。
 
 フィルター
 - 除外リストを名前付きで複数保存。道具ごとの素材フィルター。
+- 拾うアイテムの絞り込み：重い戦利品を置いていくか、リストのものだけ拾います。
+- どのリストでもワイルドカードが使えます（*hammer*）。
 
 その他
 - 拠点（任意）：手を加えたタイルの自然物も採取。壁と床は拠点ごとのホワイトリストのみ。
@@ -100,20 +104,22 @@ AutoExploreが使える道具を増やし、設定画面を追加します。新
 - 练习箱：处理地图上所有练习箱。不撬坏，不消耗次数。
 - 剪刀：给所有可剪毛的动物剪毛。
 - 铲子：挖地板和轨道。默认不挖平台（以免被困）。
-- 可选：采矿时也挖轨道（换用最好的铲子，用完换回）。
+- 可选：采矿时也挖轨道。
 
 多工具
 - 用预设选择工具。能用镰刀收割的优先用镰刀；开锁器先于撬棍。
 - 手持工具：手中的工具也会在预设之外照常工作。
 - 镐和斧的工作：物体（树木、岩石）、墙壁或两者。
-- 割草路线：按视野宽度成行扫过。附近可见的动物优先。
-- 用AutoExplore的模式键或专用键切换，箭头调整顺序。
+- 割草路线：按视野宽度成行扫过。
+- 用AutoExplore的模式键或专用键切换。
 
 设置窗口
 - 系统>MOD，或中键点击自己。全部设置集中在一处，立即生效。
 
 过滤
 - 可命名保存多份排除列表；按工具的材质过滤。
+- 拾取筛选：留下沉重的战利品，或只拾取列表中的物品。
+- 所有列表都支持通配符（*hammer*）。
 
 其他
 - 基地（可选）：也采集改动过格子上的天然物；墙壁和地板仅限每个基地的白名单。

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.0
+
+AutoExplore Extended 1.3.0
+- Wildcards: the list editor now accepts AutoExplore's new * wildcards (e.g. *hammer*, ☆*), which it used to refuse to save. They also work in the home whitelist and the pickup filter.
+- New pickup filter (Filters tab): leave heavy loot behind, or pick up only the items you list.
+
+日本語
+- ワイルドカード：リスト編集でAutoExploreの新しい * ワイルドカード（例：*hammer*、☆*）を保存できるようになりました（以前は保存できませんでした）。拠点のホワイトリストと拾う絞り込みでも使えます。
+- 拾うアイテムの絞り込みを追加（フィルタータブ）：重い戦利品を置いていくか、リストのものだけ拾います。
+
+简体中文
+- 通配符：列表编辑器现在可以保存AutoExplore新增的 * 通配符（例如 *hammer*、☆*），以前无法保存。基地白名单和拾取筛选中也可使用。
+- 新增拾取筛选（过滤标签页）：留下沉重的战利品，或只拾取列表中的物品。
+
+
 ## 1.2.4
 
 AutoExplore Extended 1.2.4

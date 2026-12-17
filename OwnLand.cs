@@ -45,15 +45,21 @@ namespace AutoExploreExtended
         internal static bool FloorOk(Point p) => !AtHome || (On ? White(p.cell.GetFloorName(), p.sourceFloor.GetName()) : !p.cell.isModified);
 
         // ---- The base's whitelist ----
-        private static string lastText; private static HashSet<string> names = new HashSet<string>();
+        private static string lastText; private static HashSet<string> names = new HashSet<string>(); private static System.Text.RegularExpressions.Regex patterns;
         private static Zone lastZone;
         private static bool White(string full, string plain)
         {
             if (!listOn.Value) return false;
             Follow();
             string text = List.Value ?? "";
-            if (text != lastText) { lastText = text; names = new HashSet<string>(); foreach (var n in TextArea.Entries(text)) names.Add(IgnoreNames.Key(n)); }
-            return names.Count > 0 && (names.Contains(IgnoreNames.Key(full ?? "")) || names.Contains(IgnoreNames.Key(plain ?? "")));
+            if (text != lastText)
+            {
+                lastText = text; names = new HashSet<string>(); var all = TextArea.Entries(text);
+                foreach (var n in all) if (!Restrictions.IsPattern(n)) names.Add(IgnoreNames.Key(n));
+                patterns = Restrictions.Patterns(all);
+            }
+            string a = IgnoreNames.Key(full ?? ""), b = IgnoreNames.Key(plain ?? "");
+            return names.Contains(a) || names.Contains(b) || (patterns != null && (patterns.IsMatch(a) || patterns.IsMatch(b)));
         }
 
         // Each base keeps its own list: arriving switches to it; choosing a list at a base records it.

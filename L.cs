@@ -280,6 +280,15 @@ namespace AutoExploreExtended
             ["Common to skip"] = ("よく除外するもの", "常见排除项"),
             ["Everything else"] = ("その他すべて", "其他全部"),
             ["Not allowed: {0}. Use names separated by commas."] = ("使えない文字：{0}。名前をカンマで区切ってください。", "不允许：{0}。请用逗号分隔名称。"),
+            ["Pickup filter"] = ("拾うアイテムの絞り込み", "拾取筛选"),
+            ["Leave heavy loot behind, or pick up only what you list."] = ("重い戦利品を置いていくか、リストにあるものだけを拾います。", "留下沉重的战利品,或只拾取列表中的物品。"),
+            ["Pickup"] = ("拾う", "拾取"),
+            ["{0} items"] = ("{0}件", "{0}项"),
+            ["Common"] = ("よくあるもの", "常见"),
+            ["* matches any text (e.g. *hammer*)."] = ("* は任意の文字に一致します(例:*hammer*)。", "* 匹配任意文字(例如 *hammer*)。"),
+            ["Comma separated item ids or names (log, cut stone), or door for every door. * matches any text (e.g. *hammer*)."] =
+                ("カンマ区切りのアイテムIDまたは名前(log、cut stone)。door ですべての扉。* は任意の文字に一致します(例:*hammer*)。",
+                 "以逗号分隔的物品ID或名称(log、cut stone),door 表示所有门。* 匹配任意文字(例如 *hammer*)。"),
             ["Not seen here (kept anyway): {0}"] = ("この場所には見当たりません（そのまま保持）：{0}", "此处未见（仍保留）：{0}"),
         };
     }

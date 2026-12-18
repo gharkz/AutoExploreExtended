@@ -23,7 +23,7 @@ namespace AutoExploreExtended
         public const string Id = "gharkz.autoexploreextended";
         internal const string OldId = "gharkz.autoexplorelockpicking"; // the development name; settings are carried over once
         public const string DisplayName = "AutoExplore Extended";
-        public const string Version = "1.3.0";
+        public const string Version = "1.3.1";
         private static ConfigEntry<bool> on, allowKarma;
         internal static ConfigEntry<bool> shearOn, practiceOn;
         internal static ConfigEntry<bool> pryIgnoresInstant, pickIgnoresInstant;

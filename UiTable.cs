@@ -65,7 +65,7 @@ namespace AutoExploreExtended
             w.Layer = layer;
             layer.SetHeader(title);
             layer.SetSize(width, height);
-            layer.SetList2(rows, r => r.Label ?? "", (r, _) => { if (!Greyed(r)) r.Click?.Invoke(r); }, (r, item) => Format(w, r, item), autoClose: false);
+            layer.SetList2(rows, r => r.Label ?? "", (r, _) => { if (!Greyed(r) && !Typed) r.Click?.Invoke(r); }, (r, item) => Format(w, r, item), autoClose: false);
             if (layer.list.gridLayout != null)
             {
                 layer.list.gridLayout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
@@ -103,7 +103,7 @@ namespace AutoExploreExtended
             w.Rows = rows; w.Edges = edges; w.Width = width - 60;
             layer.SetHeader(title);
             layer.SetSize(width, height);
-            layer.SetList2(rows, r => r.Label ?? "", (r, _) => { if (!Greyed(r)) r.Click?.Invoke(r); }, (r, item) => Format(w, r, item), autoClose: false);
+            layer.SetList2(rows, r => r.Label ?? "", (r, _) => { if (!Greyed(r) && !Typed) r.Click?.Invoke(r); }, (r, item) => Format(w, r, item), autoClose: false);
             if (layer.list.gridLayout != null) layer.list.gridLayout.cellSize = new Vector2(w.Width, 32);
             layer.RefreshSize();
         }
@@ -207,6 +207,10 @@ namespace AutoExploreExtended
                 if (bar.handleRect != null) { var h = bar.handleRect.GetComponent<Image>(); if (h != null) h.color = new Color(.38f, .28f, .16f, .75f); }
             }
         }
+
+        // The game's list binds letter keys to its rows; a letter typed into a text field (list editors) must not
+        // also tick a row. A mouse or pad click types no characters.
+        static bool Typed => !string.IsNullOrEmpty(Input.inputString);
 
         static void HideKey(UIButton button)
         {

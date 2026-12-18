@@ -114,6 +114,7 @@ namespace AutoExploreExtended
         private static TextAreaOptions Options(ConfigEntry<string> e) => new TextAreaOptions
         {
             Key = Key,
+                Covers = Restrictions.Covering,
             Choices = () =>
             {
                 var rows = EClass.sources.things.rows;

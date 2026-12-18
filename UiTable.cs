@@ -36,6 +36,8 @@ namespace AutoExploreExtended
         internal Text[] CellTexts;
         internal FilterCheckmark Mark;
         internal Color BaseColor;
+        internal string Covered;         // the * pattern covering this unticked row: highlighted, pattern shown after the name
+        internal Image CoverBand;
     }
 
     internal static class UiTable
@@ -259,6 +261,7 @@ namespace AutoExploreExtended
             row.LabelText = label;
             if (row.Tabs != null) { Tabs(row, button, label); return; }
             if (row.Checked.HasValue) row.Mark = FilterCheckmark.Create(button.transform, new Vector2(24, 0), row.Checked.Value);
+            if (row.Covered != null) StyleCovered(row);
             if (row.Choice)
             {
                 // Inked button inside the row: a light wash when inactive (click me), a solid fill when active.
@@ -418,6 +421,22 @@ namespace AutoExploreExtended
         internal static void SetCell(UiRow row, int i, string text) { row.Cells[i] = text; if (row.CellTexts != null && row.CellTexts[i]) row.CellTexts[i].text = text; }
         internal static void SetLabel(UiRow row, string text) { row.Label = text; if (row.LabelText) row.LabelText.text = text; }
         internal static void SetChecked(UiRow row, bool on) { row.Checked = on; if (row.Mark) row.Mark.gameObject.SetActive(on); }
+        internal static void SetCovered(UiRow row, string pattern) { if (row.Covered == pattern) return; row.Covered = pattern; StyleCovered(row); }
+        static void StyleCovered(UiRow row)
+        {
+            if (!row.LabelText) return;
+            row.LabelText.text = row.Covered != null ? (row.Label ?? "") + "  (" + row.Covered + ")" : row.Label ?? "";
+            if (row.CoverBand == null && row.Covered != null && row.Bound != null)
+            {
+                var go = new GameObject("AEX covered band", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                go.GetComponent<LayoutElement>().ignoreLayout = true;
+                var r = (RectTransform)go.transform; r.SetParent(row.Bound.button1.transform, false);
+                r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; r.offsetMin = new Vector2(2, 2); r.offsetMax = new Vector2(-2, -2);
+                r.SetAsFirstSibling();
+                row.CoverBand = go.GetComponent<Image>(); row.CoverBand.color = new Color(.90f, .60f, .10f, .50f); row.CoverBand.raycastTarget = false;
+            }
+            if (row.CoverBand != null) row.CoverBand.gameObject.SetActive(row.Covered != null);
+        }
         internal static void SetActive(UiRow row, bool on) { row.Active = on; StyleChoice(row); }
         static void StyleChoice(UiRow row)
         {

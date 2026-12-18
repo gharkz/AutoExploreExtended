@@ -285,6 +285,7 @@ namespace AutoExploreExtended
             ["Pickup"] = ("拾う", "拾取"),
             ["{0} items"] = ("{0}件", "{0}项"),
             ["Common"] = ("よくあるもの", "常见"),
+            ["Highlighted: covered by the * pattern shown after the name."] = ("色付きの名前: 名前の後ろに表示された * パターンに含まれます。", "高亮的名称：被名称后显示的 * 模式覆盖。"),
             ["* matches any text (e.g. *hammer*)."] = ("* は任意の文字に一致します(例:*hammer*)。", "* 匹配任意文字(例如 *hammer*)。"),
             ["Comma separated item ids or names (log, cut stone), or door for every door. * matches any text (e.g. *hammer*)."] =
                 ("カンマ区切りのアイテムIDまたは名前(log、cut stone)。door ですべての扉。* は任意の文字に一致します(例:*hammer*)。",

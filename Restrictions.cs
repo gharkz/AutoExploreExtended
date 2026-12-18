@@ -26,6 +26,14 @@ namespace AutoExploreExtended
             try { return IgnoreNames.Wildcards(pats); } catch { return null; }
         }
 
+        // For the checklist: the first * pattern (in list order) covering a name, or null.
+        internal static Func<string, string> Covering(List<string> entries)
+        {
+            var each = entries.Where(IsPattern).Select(p => (p, rx: Patterns(new[] { p }))).Where(x => x.rx != null).ToList();
+            if (each.Count == 0) return null;
+            return n => { var k = IgnoreNames.Key(n); foreach (var (p, rx) in each) if (rx.IsMatch(k)) return p; return null; };
+        }
+
         // Hint under a list editor: AutoExplore's description, plus the wildcard tip when it doesn't already give it.
         internal static string Hint(ConfigEntryBase e)
         {
@@ -50,6 +58,7 @@ namespace AutoExploreExtended
             return new TextAreaOptions
             {
                 Key = IgnoreNames.Key,
+                Covers = Covering,
                 Validate = text =>
                 {
                     var bad = Bad.Matches(text).Cast<Match>().Select(m => m.Value).Distinct().ToList();

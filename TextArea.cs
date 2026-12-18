@@ -13,6 +13,8 @@ namespace AutoExploreExtended
         public Func<string, string> Warn;       // shown but does not block
         public Func<List<(string section, List<string> names)>> Choices; // checklist sections; enables "Checklist"
         public Func<string, string> Key = n => n.Trim().ToLowerInvariant(); // when two names count as the same entry
+        // Wildcard lists: given the entries, the first * pattern covering a name (null = none). Covered rows are highlighted.
+        public Func<List<string>, Func<string, string>> Covers;
     }
 
     // A parchment window with a large wrapping text box, for long values (comma lists) the native one-line
@@ -22,6 +24,7 @@ namespace AutoExploreExtended
         internal static void Open(string title, string text, Action<string> onSave, string hint = null, TextAreaOptions opt = null)
         {
             opt = opt ?? new TextAreaOptions();
+            if (opt.Covers != null && opt.Choices != null) hint = ((hint ?? "") + " " + L.T("Highlighted: covered by the * pattern shown after the name.")).Trim();
             UiTable.Window win = null;
             List<(UiRow row, string key)> checks = null;
             InputField field = null;
@@ -117,11 +120,10 @@ namespace AutoExploreExtended
             {
                 check();
                 if (checks == null) return;
-                var keys = new HashSet<string>(Entries(v).Select(opt.Key));
-                foreach (var (row, key) in checks) UiTable.SetChecked(row, keys.Contains(key));
+                Mark(checks, Entries(v), opt);
             }));
             check();
-            if (checks != null) { var keys0 = new HashSet<string>(Entries(field.text).Select(opt.Key)); foreach (var (row, key) in checks) UiTable.SetChecked(row, keys0.Contains(key)); }
+            if (checks != null) Mark(checks, Entries(field.text), opt);
             field.ActivateInputField();
             field.Select();
             field.StartCoroutine(CaretToEnd(field));
@@ -142,6 +144,19 @@ namespace AutoExploreExtended
             if (f == null) yield break;
             f.caretPosition = f.selectionAnchorPosition = f.selectionFocusPosition = f.text.Length;
             f.ForceLabelUpdate();
+        }
+
+        // Tick the rows the text names exactly; shade the ones only a * pattern covers.
+        private static void Mark(List<(UiRow row, string key)> checks, List<string> entries, TextAreaOptions opt)
+        {
+            var keys = new HashSet<string>(entries.Select(opt.Key));
+            var covers = opt.Covers?.Invoke(entries);
+            foreach (var (row, key) in checks)
+            {
+                bool on = keys.Contains(key);
+                UiTable.SetChecked(row, on);
+                UiTable.SetCovered(row, on || covers == null ? null : covers(row.Label ?? ""));
+            }
         }
 
         internal static List<string> Entries(string text) =>

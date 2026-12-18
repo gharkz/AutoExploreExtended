@@ -5,14 +5,17 @@
 AutoExplore Extended 1.3.1
 - Fixed: typing in a list editor could also tick items in the checklist beside it (letter keys acted as list shortcuts), adding unwanted names to the list.
 - The pickup list's checklist now offers plain item names instead of stack names from the map ("10 burnable garbages").
+- List checklists highlight names a * pattern covers, with the pattern shown after the name (e.g. acid trap (ac*)).
 
 日本語
 - 修正：リスト編集で文字を入力すると、横のチェックリストの項目にもチェックが入り（文字キーがリストのショートカットとして働き）、不要な名前が追加されることがありました。
 - 拾う除外リストのチェックリストは、マップ上の束の名前（「10 burnable garbages」）ではなく、アイテムの名前を表示します。
+- チェックリストで * パターンに含まれる名前を色付きで表示し、名前の後ろにそのパターンを示します（例：acid trap (ac*)）。
 
 简体中文
 - 修复：在列表编辑器中输入时，旁边清单中的项目也可能被勾选（字母键被当作列表快捷键），导致添加了不需要的名称。
 - 拾取排除列表的清单现在显示物品名称，而不是地图上的堆叠名称（“10 burnable garbages”）。
+- 清单会高亮被 * 模式覆盖的名称，并在名称后显示该模式（例如 acid trap (ac*)）。
 
 
 ## 1.3.0

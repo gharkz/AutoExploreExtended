@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.4.0
+
+AutoExplore Extended 1.4.0
+- Blast mining: hold flam or mega flam in Mining or Combined mode and AutoExplore blasts walls from a safe distance instead of digging them. Before each throw it takes up the softest stack that can break the walls there (ore veins included); when the held stack runs out it takes up the next, like lockpicks.
+- Setting: use only the kind in hand (default) or both flam and mega flam.
+- It stops with a message when no flam left can break the walls, or when your pack is too full to swap stacks. Never in towns or on your own land; it waits for allies and neutrals to leave the blast.
+
+日本語
+- 爆破採掘：採掘モードか複合モードでフラムかメガフラムを持つと、壁を掘る代わりに安全な距離から爆破します。投げる前に、そこの壁（鉱脈を含む）を壊せる最も柔らかい束に持ち替え、手持ちがなくなると次の束を持ちます（ロックピックと同様）。
+- 設定：手に持っている種類のみ（初期設定）か、フラムとメガフラムの両方。
+- 壁を壊せるフラムがなくなったとき、または荷物がいっぱいで持ち替えられないときはメッセージを出して止まります。町や自分の土地では行いません。味方や中立が爆破範囲から出るまで待ちます。
+
+简体中文
+- 爆破采矿：在采矿或综合模式下手持弗拉姆或超级弗拉姆时，从安全距离爆破墙壁，而不是挖掘。每次投掷前会换用能炸开该处墙壁（包括矿脉）的最软的一组；手中的用完后会拿起下一组（与开锁器相同）。
+- 设置：仅限手中的种类（默认），或弗拉姆和超级弗拉姆都用。
+- 没有能炸开墙壁的弗拉姆时，或背包太满无法更换时，会提示并停止。不会在城镇或自己的土地上进行；会等待同伴和中立角色离开爆破范围。
+
+
 ## 1.3.2
 
 AutoExplore Extended 1.3.2

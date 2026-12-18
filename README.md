@@ -17,6 +17,12 @@ reap, and lockpicks go before the crowbar. Presets join AutoExplore's mode key a
 ## Settings window
 System > Mod > AutoExplore Extended, or middle-click yourself. Every AutoExplore setting in one place, saved to AutoExplore's own config; changes apply immediately, no game restart needed. Hover a setting to see what it does.
 
+## Blast mining
+- Hold flam or mega flam in Mining or Combined mode: AutoExplore blasts walls from a safe distance instead of digging them.
+- Takes up the softest stack that breaks the walls there (ore veins included); refills from the next stack like lockpicks. Setting: only the kind in hand, or both kinds.
+- Stops with a message when no flam left can break the walls, or the pack is too full to swap stacks. Never in towns or on your own land.
+- Other mods can register their own blast tools: `AutoExploreExtended.BlastTools.Register(new BlastTool { ... })`.
+
 ## Filters
 - Named restriction lists for gathering, mining and pickup.
 - Material filters per tool (pickaxe, axe, shovel): blacklist or whitelist.

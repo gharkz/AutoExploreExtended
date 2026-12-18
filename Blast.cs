@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using BepInEx.Configuration;
@@ -7,16 +8,41 @@ using Explorer = Elin_AutoExplore.Plugin;
 
 namespace AutoExploreExtended
 {
-    // Psi-Blast mining (PSI User Class): holding Psi-Blast or Psi-Flare in Mining or Combined mode, AutoExplore blasts
-    // walls instead of digging them. Found by element id; does nothing unless PSI User Class is installed.
-    //  - The blast hits everyone in its radius, you included: you stand outside it, and any non-hostile character in
-    //    it (allies, neutrals, pets) calls the cast off.
-    //  - It breaks every wall and object in the radius, so never in towns (crime) or on your own land.
-    //  - Too little mana: the job ends and AutoExplore rests or meditates as it always does.
-    internal static class PsiBlast
+    // A held tool that mines by blasting: walls and rocks in a square around the aim break when no harder than its
+    // hardness. AE Extended registers flam and mega flam; other mods can register their own (see BlastTools).
+    public sealed class BlastTool
     {
-        internal const int Blast = 79414, Flare = 79415;
+        public string Name;
+        public Func<bool> Held;                    // this tool is in your hand now
+        public Func<int> Radius;                   // the game's explosion radius: 2 covers 3x3, 3 covers 5x5
+        public Func<int> Hardness;                 // breaks walls and rocks up to this hardness
+        public Func<bool> NeedsRest;               // e.g. too little mana: AutoExplore rests, then the same blast
+        public Func<Chara, Point, bool> CanFire;   // from where you stand, at that aim
+        public Func<Chara, Point, bool> Fire;      // true when it went off
+        public Func<int> StockHardness;            // optional: hardest the tool can reach by swapping (planning)
+        public Func<int, bool> Arm;                // optional: put a variant that breaks this hardness in hand; false = none left
+        public bool AimAtWalls = true;             // false: the aim must be open ground (thrown items can't target a wall)
+        public bool TakesTurn;                     // Fire doesn't spend the turn itself (a throw): the job waits one after
+    }
+
+    // Registration for blast tools. Another mod can add one at runtime (soft dependency, e.g. by reflection):
+    // AutoExploreExtended.BlastTools.Register(new BlastTool { ... }).
+    public static class BlastTools
+    {
+        internal static readonly List<BlastTool> All = new List<BlastTool>();
+        public static void Register(BlastTool tool) { if (tool != null && !All.Contains(tool)) All.Add(tool); }
+    }
+
+    // Blast mining: holding a blast tool in Mining or Combined mode, AutoExplore blasts walls instead of digging them.
+    //  - The blast hits everyone in its square, you included: you stand outside it, and any non-hostile character in
+    //    it (allies, neutrals, pets) calls it off.
+    //  - It breaks every wall and object in the square, so never in towns (crime) or on your own land.
+    //  - A tool that needs rest (mana): the job ends and AutoExplore rests or meditates as it always does.
+    internal static class Blast
+    {
         private static ConfigEntry<bool> on;
+        internal enum FlamKinds { KindInHand, Both }
+        internal static ConfigEntry<FlamKinds> kinds;
         // Aims and scout spots that didn't work out, each set aside for a while (then retried from wherever you are).
         private sealed class FailSet
         {
@@ -31,25 +57,46 @@ namespace AutoExploreExtended
 
         internal static void Bind(ConfigFile c)
         {
-            on = c.Bind("Psi-Blast", "Enabled", true,
-                "Needs PSI User Class. Holding Psi-Blast or Psi-Flare in Mining or Combined mode, blast walls row by row from a safe distance.");
+            on = c.Bind("Blast mining", "Enabled", true,
+                "Holding flam or mega flam in Mining or Combined mode, blast walls from a safe distance instead of digging them. One item per blast; the next stack of the same kind is taken up when the held one runs out.");
+            kinds = c.Bind("Blast mining", "FlamKinds", FlamKinds.KindInHand,
+                "Which stacks blast mining may switch to: only the kind in your hand (flam stays flam, mega flam stays mega flam), or both. Mega flam blasts a 5x5 square, flam 3x3.");
+            BlastTools.Register(Flam.Tool);
         }
 
         internal static bool On => on != null && on.Value;
-        internal static HotItemAct Held => EClass.player?.currentHotItem is HotItemAct h && (h.id == Blast || h.id == Flare) ? h : null;
-        // The game's explosion radius (flam 2, mega flam 3). Its circle is really a square: 3x3 and 5x5.
-        internal static int Radius(int id) => id == Flare ? 3 : 2;
-        internal static int Reach(int id) => Radius(id) - 1;                 // tiles from the centre the blast covers
-        internal static List<Point> Area(Point aim, int id) => EClass._map.ListPointsInCircle(aim, Radius(id), false, false);
-        internal static bool InArea(Point p, Point aim, int id) => System.Math.Max(System.Math.Abs(p.x - aim.x), System.Math.Abs(p.z - aim.z)) <= Reach(id);
-        // Psi-Blast holds the shared level; hardness = level + 10.
-        internal static int Hardness => (EClass.pc.elements.GetElement(Blast)?.Value ?? 0) + 10;
+        internal static BlastTool Tool { get { foreach (var t in BlastTools.All) { try { if (t.Held()) return t; } catch { } } return null; } }
+        internal static int Reach(BlastTool t) => t.Radius() - 1;           // tiles from the centre the blast covers
+        internal static List<Point> Area(Point aim, BlastTool t) => EClass._map.ListPointsInCircle(aim, t.Radius(), false, false);
+        internal static bool InArea(Point p, Point aim, BlastTool t) => Math.Max(Math.Abs(p.x - aim.x), Math.Abs(p.z - aim.z)) <= Reach(t);
+        // Planning counts what you could swap to (every flam you carry), not just the one in hand.
+        private static int Hardness { get { var t = Tool; if (t == null) return 0; try { return t.StockHardness?.Invoke() ?? t.Hardness(); } catch { return t.Hardness(); } } }
+
+        // The hardest wall or rock a blast at this aim would break (what the tool in hand must reach).
+        internal static int Needed(Point aim, BlastTool t)
+        {
+            int need = 0;
+            foreach (var q in Area(aim, t))
+            {
+                if (!CanBreak(q)) continue;
+                if (q.HasObj) need = Math.Max(need, q.cell.matObj.hardness);
+                if (q.HasBlock) need = Math.Max(need, q.matBlock.hardness);
+            }
+            return need;
+        }
+
+        // Stop AutoExplore as its own stops do (its Stop only takes its own message keys): turn it off, say why.
+        internal static void Halt(string message)
+        {
+            MultiTool.Log("blast: " + message);
+            try { AccessTools.Field(typeof(Explorer), "isEnable").SetValue(Explorer.Instance, false); }
+            catch (Exception e) { UnityEngine.Debug.LogException(e); }
+            Msg.SayRaw(message);
+        }
 
         private static bool Mine => Explorer.Instance.AutoExplorerConfig.HandleMineables.Value;
-        // Only with PSI User Class installed (its Psi-Blast element exists).
-        internal static bool PsiInstalled => EClass.sources?.elements?.map?.ContainsKey(Blast) ?? false;
-        internal static bool Ready => On && PsiInstalled && !MultiTool.Active && Explorer.Instance != null && Explorer.Instance.IsRunning
-            && EClass.pc != null && !EClass.pc.isDead && Held != null && !EClass._zone.IsRegion && Mine && ZoneOk;
+        internal static bool Ready => On && !MultiTool.Active && Explorer.Instance != null && Explorer.Instance.IsRunning
+            && EClass.pc != null && !EClass.pc.isDead && !EClass._zone.IsRegion && Mine && ZoneOk && Tool != null;
         private static bool ZoneOk => !EClass._zone.IsPCFaction && !(EClass._zone.HasLaw && !(EClass._zone is Zone_Vernis));
 
         private static int Key(Point p) => p.x + p.z * EClass._map.Size;
@@ -85,7 +132,7 @@ namespace AutoExploreExtended
         }
 
         // Non-hostile characters inside the blast (you count: stand outside it).
-        internal static bool Safe(Point aim, int id) =>
+        internal static bool Safe(Point aim, BlastTool id) =>
             !EClass._map.charas.Any(c => c.IsAliveInCurrentZone && InArea(c.pos, aim, id) && (c.IsPC || !c.IsHostile(EClass.pc)));
 
         // ---- Chunk tracking: our own, no whole-map scans -------------------------------------------------------
@@ -130,7 +177,7 @@ namespace AutoExploreExtended
         // The next blast, or null when no pending chunk has one (AutoExplore's own search takes back over).
         internal static AIAct Next()
         {
-            int id = Held.id;
+            var id = Tool;
             Track();
             var pc = EClass.pc.pos;
             for (int guard = 0; guard < 64; guard++)
@@ -142,14 +189,14 @@ namespace AutoExploreExtended
                     if (current < 0) return FromBacklog(id); // every chunk done: final cleanup
                 }
                 var aim = BestAim(current, id, out bool anyLeft);
-                if (aim != null) return new PsiBlastJob(id, aim);
+                if (aim != null) return new BlastJob(id, aim);
                 // Nothing to aim at yet: walk through the chunk to its nearest unseen open ground, then look again.
                 Point look = null; int lookD = int.MaxValue;
                 foreach (var c in Cells(current)) if (Unseen(c)) { int d = c.Distance(pc); if (d < lookD) { lookD = d; look = c; } }
-                if (look != null) return new PsiScoutJob(look);
+                if (look != null) return new BlastScoutJob(look);
                 if (!anyLeft) pending.Remove(current);                   // seen through and cleared: drop it
                 else stuck[current] = EClass.player.stats.turns + 200;    // walls left but no way to aim yet: later
-                MultiTool.Log("psi-blast chunk " + current + (anyLeft ? " set aside for now" : " cleared"));
+                MultiTool.Log("blast chunk " + current + (anyLeft ? " set aside for now" : " cleared"));
                 current = -1;
             }
             return null;
@@ -160,7 +207,7 @@ namespace AutoExploreExtended
         // chunk), with a bonus when it can be cast from where you stand, less the walk otherwise. So it works from
         // whichever side it is already on rather than heading for a set side.
         private const int CastRange = 8;
-        private static Point BestAim(int chunk, int id, out bool anyLeft)
+        private static Point BestAim(int chunk, BlastTool id, out bool anyLeft)
         {
             anyLeft = false;
             var pc = EClass.pc.pos; int e = Reach(id);
@@ -173,7 +220,7 @@ namespace AutoExploreExtended
                     if (!p.IsInBounds || Failed.Contains(Key(p))) continue;
                     bool inChunk = x >= cx && x < cx + C && z >= cz && z < cz + C;
                     if (inChunk && !anyLeft && Breakable(p)) anyLeft = true;
-                    if (p.IsBlocked && !(Breakable(p) && Face(p))) continue;
+                    if (p.IsBlocked && !(id.AimAtWalls && Breakable(p) && Face(p))) continue;
                     int n = 0, mine = 0;
                     foreach (var q in Area(p, id))
                         if (Breakable(q)) { n++; if (q.x >= cx && q.x < cx + C && q.z >= cz && q.z < cz + C) mine++; }
@@ -196,7 +243,7 @@ namespace AutoExploreExtended
             return false;
         }
 
-        internal static void ScoutFailed(Point p) { Failed.Add(Key(p)); MultiTool.Log("psi-blast scout to " + p + " failed"); }
+        internal static void ScoutFailed(Point p) { Failed.Add(Key(p)); MultiTool.Log("blast scout to " + p + " failed"); }
 
         // A blast that couldn't go off marks its aim, so the next pick differs.
         // ---- Backlog: walls a skipped blast would have broken, for a final cleanup with fresh aims -----------------
@@ -205,7 +252,7 @@ namespace AutoExploreExtended
 
         // Nearest backlogged wall first; aim from any tile whose blast covers it, with nobody non-hostile in that
         // blast right now and you outside it, best coverage first. Walls already gone drop out.
-        private static AIAct FromBacklog(int id)
+        private static AIAct FromBacklog(BlastTool id)
         {
             backlog.RemoveWhere(k => !CanBreak(FromKey(k)));
             var pc = EClass.pc.pos; int e = Reach(id);
@@ -218,13 +265,13 @@ namespace AutoExploreExtended
                     {
                         var a = new Point(wall.x + dx, wall.z + dz);
                         if (!a.IsInBounds || Failed.Contains(Key(a))) continue;
-                        if (a.IsBlocked && !(CanBreak(a) && Face(a))) continue;
+                        if (a.IsBlocked && !(id.AimAtWalls && CanBreak(a) && Face(a))) continue;
                         if (!Safe(a, id)) continue;
                         int n = 0; foreach (var q in Area(a, id)) if (CanBreak(q)) n++;
                         int score = n * 3 - a.Distance(pc);
                         if (score > bestScore) { best = a; bestScore = score; }
                     }
-                if (best != null) { MultiTool.Log("psi-blast cleanup of " + wall + " from " + best); return new PsiBlastJob(id, best); }
+                if (best != null) { MultiTool.Log("blast cleanup of " + wall + " from " + best); return new BlastJob(id, best); }
             }
             return null;
         }
@@ -232,21 +279,17 @@ namespace AutoExploreExtended
         internal static void Done(bool blasted, Point aim, string why = null)
         {
             if (blasted) return;
-            MultiTool.Log("psi-blast at " + aim + " skipped: " + why);
+            MultiTool.Log("blast at " + aim + " skipped: " + why);
             Failed.Add(Key(aim));
-            foreach (var q in Area(aim, Held?.id ?? Blast)) if (CanBreak(q)) backlog.Add(Key(q)); // for the final cleanup
+            foreach (var q in Area(aim, Tool ?? Flam.Tool)) if (CanBreak(q)) backlog.Add(Key(q)); // for the final cleanup
         }
 
-        internal static bool ShortOfMana()
-        {
-            var h = Held; if (h == null) return false;
-            return EClass.pc.mana.value < System.Math.Max(1, ((EClass.pc.elements.GetElement(h.id) as Act) ?? h.act).GetCost(EClass.pc).cost);
-        }
+        internal static bool NeedsRest() { var t = Tool; try { return t?.NeedsRest != null && t.NeedsRest(); } catch { return false; } }
 
         [HarmonyPatch(typeof(Explorer), "NeedsRest")]
-        private static class RestForMana
+        private static class RestFirst
         {
-            private static void Postfix(ref bool __result) { if (!__result && Ready && ShortOfMana()) __result = true; }
+            private static void Postfix(ref bool __result) { if (!__result && Ready && NeedsRest()) __result = true; }
         }
 
         // Bare-handed mining is not what you asked for.
@@ -269,36 +312,33 @@ namespace AutoExploreExtended
             private static void Postfix(ref List<AIAct> __result)
             {
                 if (!Ready) { Reset(); return; }
-                var next = ShortOfMana() ? null : Next();
+                var next = NeedsRest() ? null : Next();
                 if (next != null) __result = new List<AIAct> { next };
                 else __result?.RemoveAll(a => a is TaskMine);
             }
         }
     }
 
-    // Walk to a spot outside the blast with a clear view of the aim tile, then cast there.
-    public sealed class PsiBlastJob : AIAct
+    // Walk to a spot outside the blast with a clear view of the aim tile, then fire there.
+    public sealed class BlastJob : AIAct
     {
-        private readonly int id;
+        private readonly BlastTool tool;
         private readonly Point aim;
-        internal PsiBlastJob(int id, Point aim) { this.id = id; this.aim = aim.Copy(); }
+        internal BlastJob(BlastTool tool, Point aim) { this.tool = tool; this.aim = aim.Copy(); }
 
         public override Point GetDestination() => aim;
-        public override string Name => EClass.sources.elements.map.TryGetValue(id)?.GetName() ?? "Psi-Blast";
+        public override string Name => L.T(tool.Name);
         public override bool CanManualCancel() => true;
 
         public override IEnumerable<Status> Run()
         {
-            var held = PsiBlast.Held;
-            if (held == null || held.id != id) yield break;
-            int e = PsiBlast.Reach(id);
-            // Your own learned ability: the hotbar's copy has level 0 (a lower cast chance, fizzles).
-            var act = owner.elements.GetElement(id) as Act ?? held.act;
+            if (Blast.Tool != tool) yield break;
+            int e = Blast.Reach(tool);
             foreach (var st in FightAny()) yield return st;
-            // Stand just outside the blast, nearest to you, with a clear view of the aim.
+            // Stand just outside the blast, near you and near the aim, with a clear view of it.
             var spots = EClass._map.ListPointsInCircle(aim, e + 5, false, false)
-                .Where(s => !PsiBlast.InArea(s, aim, id) && !s.IsBlocked && (!s.HasChara || s.Equals(owner.pos)) && Los.IsVisible(s, aim))
-                .OrderBy(s => s.Distance(owner.pos)).Take(4).ToList();
+                .Where(s => !Blast.InArea(s, aim, tool) && !s.IsBlocked && (!s.HasChara || s.Equals(owner.pos)) && Los.IsVisible(s, aim))
+                .OrderBy(s => s.Distance(owner.pos) + 2 * s.Distance(aim)).Take(4).ToList(); // near the aim too: dark caves show little
             var why = new List<string>();
             foreach (var spot in spots)
             {
@@ -307,15 +347,17 @@ namespace AutoExploreExtended
                 if (!owner.pos.Equals(spot)) { why.Add("unreachable " + spot); continue; }
                 if (!aim.IsSync) yield return Status.Running; // sight refreshes after the step
                 if (!aim.IsSync || !Los.IsVisible(owner.pos, aim)) { why.Add("no view from " + spot + (aim.IsSync ? "" : " (not in sight)")); continue; }
-                if (owner.mana.value < System.Math.Max(1, act.GetCost(owner).cost)) yield break; // AutoExplore rests; same blast after
-                for (int wait = 0; wait < 5 && !PsiBlast.Safe(aim, id); wait++) yield return Status.Running; // let them move off
-                if (!PsiBlast.Safe(aim, id)) { PsiBlast.Done(false, aim, "someone non-hostile in the blast"); yield break; }
-                if (!act.CanPerform(owner, null, aim)) { why.Add("cast refused from " + spot); continue; }
-                owner.UseAbility(act, null, aim);
-                PsiBlast.Done(true, aim);
+                if (tool.NeedsRest != null && tool.NeedsRest()) yield break; // AutoExplore rests; same blast after
+                for (int wait = 0; wait < 5 && !Blast.Safe(aim, tool); wait++) yield return Status.Running; // let them move off
+                if (!Blast.Safe(aim, tool)) { Blast.Done(false, aim, "someone non-hostile in the blast"); yield break; }
+                if (tool.Arm != null && !tool.Arm(Blast.Needed(aim, tool))) yield break; // it stopped AutoExplore, saying why
+                if (!tool.CanFire(owner, aim)) { why.Add("refused from " + spot); continue; }
+                bool fired = tool.Fire(owner, aim);
+                Blast.Done(fired, aim, fired ? null : "did not go off");
+                if (fired && tool.TakesTurn) yield return Status.Running;
                 yield break;
             }
-            PsiBlast.Done(false, aim, spots.Count == 0 ? "nowhere to stand with a view" : string.Join("; ", why)); // treat it as a wall
+            Blast.Done(false, aim, spots.Count == 0 ? "nowhere to stand with a view" : string.Join("; ", why)); // treat it as a wall
         }
 
         // An enemy in sight: auto-combat it (in place with Fight in Place on), then carry on with the sweep.
@@ -331,18 +373,86 @@ namespace AutoExploreExtended
         }
     }
     // Walk into a chunk's unseen open ground, so its walls come into view. Unreachable: marked, not retried.
-    public sealed class PsiScoutJob : AIAct
+    public sealed class BlastScoutJob : AIAct
     {
         private readonly Point to;
-        internal PsiScoutJob(Point to) { this.to = to.Copy(); }
+        internal BlastScoutJob(Point to) { this.to = to.Copy(); }
         public override Point GetDestination() => to;
-        public override string Name => "Psi-Blast scouting";
+        public override string Name => L.T("Blast mining: scouting");
         public override bool CanManualCancel() => true;
         public override IEnumerable<Status> Run()
         {
             bool failed = false;
             yield return DoGoto(to, 0, false, () => { failed = true; return Status.Running; });
-            if (failed || !to.cell.isSeen) PsiBlast.ScoutFailed(to);
+            if (failed || !to.cell.isSeen) Blast.ScoutFailed(to);
         }
+    }
+
+    // Flam and mega flam (thrown explosives): radius 2 + the item's blast size, breaks up to its material's hardness.
+    // Each blast throws one; when the held stack runs out, the next stack of the same kind goes into your hand.
+    internal static class Flam
+    {
+        // Refill order: the same item and material; then the same item at least as hard; then any other thrown
+        // explosive at least as hard (softest first, saving the harder ones); then the hardest one left.
+        // What may be swapped to: every thrown explosive you carry, or only the kind in hand (setting).
+        private static List<Thing> Stock()
+        {
+            bool both = Blast.kinds == null || Blast.kinds.Value == Blast.FlamKinds.Both;
+            return EClass.pc.things.List(x => x.trait is TraitThrownExplosive && !x.isDestroyed && x.Num > 0 && (both || kind == null || x.id == kind), onlyAccessible: true);
+        }
+        // Swapping puts the held stack back in your pack; with no room the game would drop it on the floor instead.
+        private static bool RoomToSwap()
+        {
+            if (HeldNow == null || !EClass.pc.things.IsFull()) return true;
+            Blast.Halt(L.T("AutoExplore stopped: your pack is full, so the flam stacks can't be swapped.")); return false;
+        }
+        private static Thing Next(Chara c, string id, SourceMaterial.Row mat, int hard)
+        {
+            var all = Stock();
+            return all.Where(x => x.id == id && x.material == mat).FirstOrDefault()
+                ?? all.Where(x => x.id == id && (x.material?.hardness ?? 0) >= hard).OrderBy(x => x.material?.hardness ?? 0).FirstOrDefault()
+                ?? all.Where(x => (x.material?.hardness ?? 0) >= hard).OrderBy(x => x.material?.hardness ?? 0).FirstOrDefault()
+                ?? all.OrderByDescending(x => x.material?.hardness ?? 0).FirstOrDefault(); // softer ones still break the softer walls
+        }
+
+        private static Thing HeldNow => EClass.pc?.Tool is Thing t && t.trait is TraitThrownExplosive && !t.isDestroyed && t.Num > 0 ? t : null;
+        private static string kind; // the kind last held (flam or mega flam), kept after the hand empties
+        private static Thing Held { get { var t = HeldNow; if (t != null) kind = t.id; return t; } }
+        internal static readonly BlastTool Tool = new BlastTool
+        {
+            Name = "Blast mining",
+            Held = () => Held != null,
+            Radius = () => 2 + (Held?.Evalue(666) ?? 0),
+            Hardness = () => Held?.material?.hardness ?? 0,
+            NeedsRest = () => false,
+            StockHardness = () => Math.Max(Held?.material?.hardness ?? 0, Stock().Select(x => x.material?.hardness ?? 0).DefaultIfEmpty(0).Max()),
+            AimAtWalls = false,
+            TakesTurn = true,
+            Arm = need =>
+            {
+                var h = Held; if (h != null && (h.material?.hardness ?? 0) >= need) return true;
+                // Softest stack that breaks it: the same item first (keeps the blast size), then any.
+                var pick = Stock().Where(x => (x.material?.hardness ?? 0) >= need).OrderBy(x => h != null && x.id == h.id ? 0 : 1).ThenBy(x => x.material?.hardness ?? 0).FirstOrDefault();
+                if (pick == null) { Blast.Halt(L.T("AutoExplore stopped: no flam left hard enough for the walls here.")); return false; }
+                if (!RoomToSwap()) return false;
+                EClass.player.SetCurrentHotItem(new HotItemHeld(pick)); MultiTool.Log("blast: swapped to " + pick.Name + " for hardness " + need);
+                return true;
+            },
+            CanFire = (c, aim) => Held is Thing t && ActThrow.CanThrow(c, t, null, aim) && c.CanSeeLos(aim),
+            Fire = (c, aim) =>
+            {
+                var t = Held; if (t == null) return false;
+                string id = t.id; var mat = t.material; int hard = mat?.hardness ?? 0;
+                ActThrow.Throw(c, aim, t.Split(1)); // as the game's own AI throws: one from the stack, explodes where it lands
+                bool ok = true;
+                if (Held == null) // that was the last of the stack: take up the next, as the lockpicks do
+                {
+                    var next = Next(c, id, mat, hard);
+                    if (next != null && RoomToSwap()) { EClass.player.SetCurrentHotItem(new HotItemHeld(next)); MultiTool.Log("blast: took up " + next.Name); }
+                    else if (Stock().Count == 0) Blast.Halt(L.T("AutoExplore stopped: out of flam."));
+                }
+                return ok;
+            },
+        };
     }
 }

@@ -20,6 +20,7 @@ Tools
 - Shears: shears every shearable animal.
 - Shovel: digs floors and tracks. Platforms are skipped by default, since digging one out from under you can leave you stuck.
 - Optional: dig tracks while mining.
+- Flam or mega flam: blasts walls from a safe distance, swapping to harder flam for ore.
 
 Multi-tool mode
 - Named presets pick the tools: sickle, axe, pickaxe, shovel, shears, lockpick, crowbar. The sickle goes first on anything it can reap; lockpicks go before the crowbar.
@@ -42,7 +43,6 @@ Also
 - At home (optional): also harvest wild things on tiles you've changed; walls and floors only from a per-base whitelist.
 - Fight in place (optional): never chase enemies; fight with what's in reach, then resume the route or the interrupted job.
 - Lawnmower path for AutoExplore's own modes too (experimental, off by default).
-- Using Instant Actions? Crowbar prying bypasses it so chests actually open (toggle in settings).
 - Includes my [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837309390]Auto-Explore Shearing Extension[/url]; its shearing steps aside while that mod is enabled.
 
 Japanese and Simplified Chinese translations: Claude (AI).
@@ -63,6 +63,7 @@ AutoExploreが使える道具を増やし、設定画面を追加します。新
 - バールかロックピック：合法に開けられる施錠された容器（箱や貝など）を開けます。
 - 練習用の箱：マップ上の練習用の箱をすべて解錠。壊さず、回数も消費しません。
 - ハサミ：毛を刈れる動物をすべて刈ります。
+- フラム・メガフラム：安全な距離から壁を爆破。鉱脈には硬いフラムに持ち替え。
 - シャベル：床と線路を掘ります。足場は初期設定で掘りません（動けなくなるため）。
 - オプション：採掘中に線路も掘ります。
 
@@ -84,7 +85,6 @@ AutoExploreが使える道具を増やし、設定画面を追加します。新
 その他
 - 拠点（任意）：手を加えたタイルの自然物も採取。壁と床は拠点ごとのホワイトリストのみ。
 - その場で戦う（任意）：敵を追わず、届く範囲で戦ってからルートや作業に戻ります。
-- Instant Actions使用時も、バールのこじ開けはそれを無視して箱が開きます（設定で切替）。
 - 私の[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837309390]Auto-Explore Shearing Extension[/url]の機能を含みます。あちらが有効な間はこちらの毛刈りは止まります。
 
 日本語訳：Claude（AI）。開示：コーディングと翻訳にCodexとClaude(AI)を使用。設計・テスト・最終判断は私自身です。
@@ -103,6 +103,7 @@ AutoExploreが使える道具を増やし、設定画面を追加します。新
 - 撬棍或开锁器：打开可以合法打开的上锁容器（箱子、贝壳等）。
 - 练习箱：处理地图上所有练习箱。不撬坏，不消耗次数。
 - 剪刀：给所有可剪毛的动物剪毛。
+- 弗拉姆/超级弗拉姆：从安全距离爆破墙壁，遇矿脉换用更硬的弗拉姆。
 - 铲子：挖地板和轨道。默认不挖平台（以免被困）。
 - 可选：采矿时也挖轨道。
 
@@ -124,7 +125,6 @@ AutoExploreが使える道具を増やし、設定画面を追加します。新
 其他
 - 基地（可选）：也采集改动过格子上的天然物；墙壁和地板仅限每个基地的白名单。
 - 原地战斗（可选）：不追击敌人，用够得着的手段战斗，然后回到路线或工作。
-- 使用Instant Actions时，撬棍撬开会绕过它，箱子确实能打开（可在设置中切换）。
 - 包含我的[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3837309390]Auto-Explore Shearing Extension[/url]的功能；那个MOD启用时，本MOD的剪毛会停用。
 
 中文翻译：Claude（AI）。说明：编程与翻译使用了Codex与Claude(AI)。设计、测试与最终决定由我本人完成。

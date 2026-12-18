@@ -132,13 +132,15 @@ namespace AutoExploreExtended
         private static IEnumerable<string> MiningObjs() => EClass.sources.objs.rows
             .Where(r => r.reqHarvest != null && r.reqHarvest.Length > 0 && r.reqHarvest[0] == "mining").Select(r => r.GetName());
 
-        // Items lying on this map, by both names AutoExplore checks.
+        // Item names: the plain name of items lying on this map, then every item the game has. No stack counts,
+        // materials or stats ("10 burnable garbages", "a sand shirt [-1,0]"); a * pattern covers those variants.
         private static List<string> Pickup()
         {
             var names = new List<string>();
             if (EClass._map != null)
                 foreach (var t in EClass._map.things)
-                    if (!t.isNPCProperty && !t.IsInstalled) { names.Add(t.GetName(NameStyle.Simple, 1)); names.Add(t.GetName(NameStyle.Full, -1)); }
+                    if (!t.isNPCProperty && !t.IsInstalled) names.Add(t.GetName(NameStyle.Simple, 1));
+            names.AddRange(EClass.sources.things.rows.Select(r => r.GetName()).Where(n => !string.IsNullOrWhiteSpace(n)));
             return names;
         }
 

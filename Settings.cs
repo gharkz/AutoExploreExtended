@@ -162,7 +162,10 @@ namespace AutoExploreExtended
                 if (i > 0 && char.IsUpper(k[i]) && !char.IsUpper(k[i - 1])) s.Append(' ').Append(i + 1 < k.Length && char.IsUpper(k[i + 1]) ? k[i] : char.ToLower(k[i])); // keep acronyms: MinHP -> Min HP
                 else s.Append(k[i]);
             }
-            return s.ToString();
+            var name = s.ToString();
+            // AutoExplore's Mana Body option: say who it is for (the check only matters with that feat).
+            if (name == "Combat stop counts MP") name += " if you have Mana Body";
+            return name;
         }
 
         private static UiRow Value(ConfigEntryBase e, string shown, Action<UiRow> click, string display = null) => new UiRow

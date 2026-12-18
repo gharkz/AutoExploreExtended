@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.4.2
+
+AutoExplore Extended 1.4.2
+- AutoExplore 1.7.1's new combat stop settings (Combat tab): Japanese and Chinese text, and the MP checkbox now reads "Combat stop counts MP if you have Mana Body".
+
+日本語
+- AutoExplore 1.7.1の新しい戦闘停止の設定（戦闘タブ）を日本語化し、MPのチェックボックスを「マナの体があれば、戦闘停止にMPも含める」としました。
+
+简体中文
+- 为AutoExplore 1.7.1新增的战斗停止设置（战斗标签页）添加了中文，MP复选框改为“若有玛那身躯，战斗停止时也计算MP”。
+
+
 ## 1.4.1
 
 AutoExplore Extended 1.4.1

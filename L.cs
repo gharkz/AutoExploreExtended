@@ -303,6 +303,14 @@ namespace AutoExploreExtended
             ["Before each throw: take up the softest flam that breaks the walls there (saves hard flam for ore), or keep the one in hand while it is hard enough (fewer swaps)."] =
                 ("投げる前に、そこの壁を壊せる最も柔らかいフラムに持ち替えるか(硬いフラムを鉱脈用に残す)、硬さが足りる間は手に持っているものを使い続けるか(持ち替えが少ない)。",
                  "每次投掷前:换用能炸开该处墙壁的最软的弗拉姆(把硬的留给矿脉),或在硬度足够时继续用手中的(更少更换)。"),
+            ["Combat stop HP"] = ("戦闘停止HP", "战斗停止HP"),
+            ["Combat stop counts MP if you have Mana Body"] = ("マナの体があれば、戦闘停止にMPも含める", "若有玛那身躯,战斗停止时也计算MP"),
+            ["Stop fighting below this percentage of HP (the game's critical-wound limit is 20). 0 never stops."] =
+                ("HPがこの割合(%)を下回ると戦闘をやめます(ゲームの重傷の境目は20)。0で止まりません。",
+                 "HP低于此百分比时停止战斗(游戏的重伤界限为20)。0为从不停止。"),
+            ["With Mana Body, count MP together with HP for CombatStopHP, as the game does. Off: HP only."] =
+                ("マナの体があるとき、ゲームと同じくMPもHPと合わせて戦闘停止HPの判定に数えます。オフ:HPのみ。",
+                 "拥有玛那身躯时,像游戏一样把MP与HP合计用于战斗停止HP的判断。关闭:仅计算HP。"),
             ["Blast mining"] = ("爆破採掘", "爆破采矿"),
             ["Blast mining: scouting"] = ("爆破採掘:偵察", "爆破采矿:侦察"),
             ["Pickup filter"] = ("拾うアイテムの絞り込み", "拾取筛选"),

@@ -167,7 +167,7 @@ namespace AutoExploreExtended
         {
             var pats = entries.Where(e => e.IndexOf('*') >= 0).Distinct().ToList();
             if (pats.Count == 0) return L.T("(no * patterns in the list)");
-            var names = checks.Select(c => c.row.Label ?? "").Where(n => n.Length > 0).Distinct().ToList();
+            var names = checks.Select(c => c.row.Label ?? "").Where(n => n.Length > 0 && n.IndexOf('*') < 0).Distinct().ToList(); // a pattern doesn't cover itself
             var sb = new System.Text.StringBuilder();
             foreach (var p in pats)
             {

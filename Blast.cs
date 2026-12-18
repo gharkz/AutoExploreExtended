@@ -131,6 +131,10 @@ namespace AutoExploreExtended
             return OwnLand.WallOk(p);
         }
 
+        // Non-hostile characters other than you inside the blast (you walk out of it before firing).
+        private static bool Others(Point aim, BlastTool id) =>
+            EClass._map.charas.Any(c => !c.IsPC && c.IsAliveInCurrentZone && InArea(c.pos, aim, id) && !c.IsHostile(EClass.pc));
+
         // Non-hostile characters inside the blast (you count: stand outside it).
         internal static bool Safe(Point aim, BlastTool id) =>
             !EClass._map.charas.Any(c => c.IsAliveInCurrentZone && InArea(c.pos, aim, id) && (c.IsPC || !c.IsHostile(EClass.pc)));
@@ -221,6 +225,7 @@ namespace AutoExploreExtended
                     bool inChunk = x >= cx && x < cx + C && z >= cz && z < cz + C;
                     if (inChunk && !anyLeft && Breakable(p)) anyLeft = true;
                     if (p.IsBlocked && !(id.AimAtWalls && Breakable(p) && Face(p))) continue;
+                    if (Others(p, id)) continue; // a pet or neutral standing there now: pick another aim, not a skip later
                     int n = 0, mine = 0;
                     foreach (var q in Area(p, id))
                         if (Breakable(q)) { n++; if (q.x >= cx && q.x < cx + C && q.z >= cz && q.z < cz + C) mine++; }

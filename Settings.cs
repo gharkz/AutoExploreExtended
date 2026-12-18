@@ -142,6 +142,7 @@ namespace AutoExploreExtended
             if (e.ConfigFile == own && e.Definition.Key == "Enabled" && e.Definition.Section == "Shearing")
                 return Plugin.ShearingExtension ? "Shear animals (off: the Shearing Extension handles it)" : "Shear animals (when shears tool selected)";
             if (e.ConfigFile == own && e.Definition.Key == "Enabled" && e.Definition.Section == "Blast mining") return "Blast mining (when holding flam or mega flam)";
+            if (e.ConfigFile == own && e.Definition.Key == "SleepWhenSleepy") return "Sleep when sleepy";
             if (e.ConfigFile == own && e.Definition.Key == "FlamKinds") return "Blast mining: flam kinds to use";
             if (e.ConfigFile == own && e.Definition.Key == "SkipPlatforms") return "Don't dig platforms (or the floor under them)";
             if (e.ConfigFile == own && e.Definition.Key == "TracksWhileMining") return "Dig tracks while mining (swaps to your best shovel)";

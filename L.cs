@@ -293,6 +293,10 @@ namespace AutoExploreExtended
             ["Which stacks blast mining may switch to: only the kind in your hand (flam stays flam, mega flam stays mega flam), or both. Mega flam blasts a 5x5 square, flam 3x3."] =
                 ("爆破採掘で持ち替えてよい束:手に持っている種類のみ(フラムはフラム、メガフラムはメガフラム)か、両方。メガフラムは5x5、フラムは3x3を爆破します。",
                  "爆破采矿可换用的物品:仅限手中的种类(弗拉姆仍用弗拉姆,超级弗拉姆仍用超级弗拉姆),或两者都用。超级弗拉姆爆破5x5范围,弗拉姆为3x3。"),
+            ["Sleep when sleepy"] = ("眠くなったら眠る", "困了就睡觉"),
+            ["When you become Sleepy, AutoExplore stops to sleep (on your bed if you carry one), as it rests for HP, MP and stamina."] =
+                ("眠気が出ると、HP・MP・スタミナのときと同じようにAutoExploreが止まって眠ります(ベッドを持っていればベッドで)。",
+                 "变得困倦时,AutoExplore会像为HP、MP和耐力休息一样停下来睡觉(带着床时睡在床上)。"),
             ["Blast mining"] = ("爆破採掘", "爆破采矿"),
             ["Blast mining: scouting"] = ("爆破採掘:偵察", "爆破采矿:侦察"),
             ["Pickup filter"] = ("拾うアイテムの絞り込み", "拾取筛选"),

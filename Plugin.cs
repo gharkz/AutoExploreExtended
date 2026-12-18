@@ -39,7 +39,7 @@ namespace AutoExploreExtended
                 "AutoExplore found: " + (Explorer.Instance != null) + ", hooks installed: " + Installed,
                 "Locked chests: " + (on?.Value.ToString() ?? "?") + ", shearing: " + (shearOn?.Value.ToString() ?? "?") + ", karma targets: " + (allowKarma?.Value.ToString() ?? "?"),
             });
-            try { Migrate(); Install(Config); Materials.Bind(Config); NamedRestrictions.Bind(Config); Digging.Bind(Config); Tracks.Bind(Config); SelfMenu.Bind(Config); MultiTool.Bind(Config); Sweep.Bind(Config); Combat.Bind(Config); OwnLand.Bind(Config); PickupFilter.Bind(Config); Blast.Bind(Config); gameObject.AddComponent<MultiToolKey>(); Settings.Register(Config, gameObject); Profiler.Register(Config, gameObject); Trace.Register(Config, gameObject); Logger.LogInfo(DisplayName + " " + Version + " active."); }
+            try { Migrate(); Install(Config); Materials.Bind(Config); NamedRestrictions.Bind(Config); Digging.Bind(Config); Tracks.Bind(Config); SelfMenu.Bind(Config); MultiTool.Bind(Config); Sweep.Bind(Config); Combat.Bind(Config); OwnLand.Bind(Config); PickupFilter.Bind(Config); Blast.Bind(Config); Sleep.Bind(Config); gameObject.AddComponent<MultiToolKey>(); Settings.Register(Config, gameObject); Profiler.Register(Config, gameObject); Trace.Register(Config, gameObject); Logger.LogInfo(DisplayName + " " + Version + " active."); }
             catch (Exception e) { Logger.LogError(DisplayName + " disabled: " + e); Support.BugReport.Note(e); }
         }
 

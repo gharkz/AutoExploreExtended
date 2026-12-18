@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.2
+
+AutoExplore Extended 1.3.2
+- List editors show the items each * pattern covers, under the text box, grouped by pattern (scrolls when long).
+
+日本語
+- リスト編集で、各 * パターンに含まれるアイテムをテキスト欄の下にパターンごとに表示します（長い場合はスクロール）。
+
+简体中文
+- 列表编辑器在文本框下方按模式分组显示每个 * 模式覆盖的物品（内容较长时可滚动）。
+
+
 ## 1.3.1
 
 AutoExplore Extended 1.3.1

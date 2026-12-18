@@ -43,6 +43,8 @@ namespace AutoExploreExtended
         private static ConfigEntry<bool> on;
         internal enum FlamKinds { KindInHand, Both }
         internal static ConfigEntry<FlamKinds> kinds;
+        internal enum FlamChoice { SoftestThatWorks, KeepInHand }
+        internal static ConfigEntry<FlamChoice> choice;
         // Aims and scout spots that didn't work out, each set aside for a while (then retried from wherever you are).
         private sealed class FailSet
         {
@@ -61,6 +63,8 @@ namespace AutoExploreExtended
                 "Holding flam or mega flam in Mining or Combined mode, blast walls from a safe distance instead of digging them. One item per blast; the next stack of the same kind is taken up when the held one runs out.");
             kinds = c.Bind("Blast mining", "FlamKinds", FlamKinds.KindInHand,
                 "Which stacks blast mining may switch to: only the kind in your hand (flam stays flam, mega flam stays mega flam), or both. Mega flam blasts a 5x5 square, flam 3x3.");
+            choice = c.Bind("Blast mining", "FlamChoice", FlamChoice.SoftestThatWorks,
+                "Before each throw: take up the softest flam that breaks the walls there (saves hard flam for ore), or keep the one in hand while it is hard enough (fewer swaps).");
             BlastTools.Register(Flam.Tool);
         }
 
@@ -436,7 +440,11 @@ namespace AutoExploreExtended
             TakesTurn = true,
             Arm = need =>
             {
-                var h = Held; if (h != null && (h.material?.hardness ?? 0) >= need) return true;
+                var h = Held;
+                bool keep = Blast.choice != null && Blast.choice.Value == Blast.FlamChoice.KeepInHand;
+                int heldHard = h?.material?.hardness ?? 0;
+                if (h != null && heldHard >= need && (keep || !Stock().Any(x => x != h && (x.material?.hardness ?? 0) >= need && (x.material?.hardness ?? 0) < heldHard)))
+                    return true; // in hand already does it (and, choosing softest, nothing softer would)
                 // Softest stack that breaks it: the same item first (keeps the blast size), then any.
                 var pick = Stock().Where(x => (x.material?.hardness ?? 0) >= need).OrderBy(x => h != null && x.id == h.id ? 0 : 1).ThenBy(x => x.material?.hardness ?? 0).FirstOrDefault();
                 if (pick == null) { Blast.Halt(L.T("AutoExplore stopped: no flam left hard enough for the walls here.")); return false; }

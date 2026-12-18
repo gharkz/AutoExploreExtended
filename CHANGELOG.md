@@ -4,12 +4,15 @@
 
 AutoExplore Extended 1.4.1
 - Fixed: blast mining stopped to swap flam stacks whenever the pack was full. A full pack is fine (the held stack keeps its slot); it now only stops when the pack is overflowing, when the game itself would drop the held stack.
+- New setting, flam hardness choice: take up the softest flam that breaks the walls there before each throw (default; saves hard flam for ore), or keep the one in hand while it works (fewer swaps).
 
 日本語
 - 修正：荷物がいっぱいだと、爆破採掘がフラムの束を持ち替えられずに止まっていました。いっぱいでも問題ありません（持っている束は枠を保ちます）。荷物があふれていて、ゲーム自体が持っている束を落とす場合のみ止まります。
+- 新しい設定「フラムの硬さの選び方」：投げる前に、そこの壁を壊せる最も柔らかいフラムに持ち替える（初期設定。硬いフラムを鉱脈用に残す）か、壊せる間は手に持っているものを使う（持ち替えが少ない）。
 
 简体中文
 - 修复：背包满时，爆破采矿会因无法更换弗拉姆而停止。背包满并没有问题（手中的那组保留其格子）；现在只有在背包溢出、游戏本身会丢下手中物品时才会停止。
+- 新设置“弗拉姆硬度选择”：每次投掷前换用能炸开该处墙壁的最软的弗拉姆（默认；把硬的留给矿脉），或在能炸开时继续用手中的（更少更换）。
 
 
 ## 1.4.0

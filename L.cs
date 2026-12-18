@@ -297,6 +297,12 @@ namespace AutoExploreExtended
             ["When you become Sleepy, AutoExplore stops to sleep (on your bed if you carry one), as it rests for HP, MP and stamina."] =
                 ("眠気が出ると、HP・MP・スタミナのときと同じようにAutoExploreが止まって眠ります(ベッドを持っていればベッドで)。",
                  "变得困倦时,AutoExplore会像为HP、MP和耐力休息一样停下来睡觉(带着床时睡在床上)。"),
+            ["Blast mining: flam hardness choice"] = ("爆破採掘:フラムの硬さの選び方", "爆破采矿:弗拉姆硬度选择"),
+            ["Softest that works"] = ("壊せる中で最も柔らかいもの", "能炸开的最软的"),
+            ["Keep the one in hand while it works"] = ("壊せる間は手に持っているもの", "能炸开时保持手中的"),
+            ["Before each throw: take up the softest flam that breaks the walls there (saves hard flam for ore), or keep the one in hand while it is hard enough (fewer swaps)."] =
+                ("投げる前に、そこの壁を壊せる最も柔らかいフラムに持ち替えるか(硬いフラムを鉱脈用に残す)、硬さが足りる間は手に持っているものを使い続けるか(持ち替えが少ない)。",
+                 "每次投掷前:换用能炸开该处墙壁的最软的弗拉姆(把硬的留给矿脉),或在硬度足够时继续用手中的(更少更换)。"),
             ["Blast mining"] = ("爆破採掘", "爆破采矿"),
             ["Blast mining: scouting"] = ("爆破採掘:偵察", "爆破采矿:侦察"),
             ["Pickup filter"] = ("拾うアイテムの絞り込み", "拾取筛选"),

@@ -143,6 +143,7 @@ namespace AutoExploreExtended
                 return Plugin.ShearingExtension ? "Shear animals (off: the Shearing Extension handles it)" : "Shear animals (when shears tool selected)";
             if (e.ConfigFile == own && e.Definition.Key == "Enabled" && e.Definition.Section == "Blast mining") return "Blast mining (when holding flam or mega flam)";
             if (e.ConfigFile == own && e.Definition.Key == "SleepWhenSleepy") return "Sleep when sleepy";
+            if (e.ConfigFile == own && e.Definition.Key == "FlamChoice") return "Blast mining: flam hardness choice";
             if (e.ConfigFile == own && e.Definition.Key == "FlamKinds") return "Blast mining: flam kinds to use";
             if (e.ConfigFile == own && e.Definition.Key == "SkipPlatforms") return "Don't dig platforms (or the floor under them)";
             if (e.ConfigFile == own && e.Definition.Key == "TracksWhileMining") return "Dig tracks while mining (swaps to your best shovel)";
@@ -227,6 +228,7 @@ namespace AutoExploreExtended
         // Enum values as shown in the window.
         private static string Shown(object x) => L.T(x is MultiTool.CycleStyle cs
             ? (cs == MultiTool.CycleStyle.ModeKey ? "AutoExplore Toggle Hotkey" : "Multi-Tool Toggle Hotkey")
+            : x is Blast.FlamChoice fc ? (fc == Blast.FlamChoice.SoftestThatWorks ? "Softest that works" : "Keep the one in hand while it works")
             : x is Blast.FlamKinds fk ? (fk == Blast.FlamKinds.Both ? "Flam and mega flam" : "Only the kind in hand") : x.ToString());
 
         private static string Short(string s) => string.IsNullOrEmpty(s) ? L.T("(none)") : s.Length > 16 ? s.Substring(0, 16) + "…" : s;

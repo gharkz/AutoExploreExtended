@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.4.3
+
+AutoExplore Extended 1.4.3
+- The pickup list's checklist no longer offers two unfinished vanilla signs ("(planned) training/prayer spot sign").
+- Fixed: in the list editor, a * pattern no longer appears among the items it covers.
+- Updated Workshop screenshots.
+
+日本語
+- 拾う除外リストのチェックリストに、未完成のバニラの看板2種（「(planned) training/prayer spot sign」）が出なくなりました。
+- 修正：リスト編集で、* パターン自体がそのパターンに含まれるアイテムとして表示されなくなりました。
+- ワークショップのスクリーンショットを更新しました。
+
+简体中文
+- 拾取排除列表的清单不再列出两个未完成的原版告示牌（“(planned) training/prayer spot sign”）。
+- 修复：在列表编辑器中，* 模式本身不再显示在其覆盖的物品中。
+- 更新了创意工坊截图。
+
+
 ## 1.4.2
 
 AutoExplore Extended 1.4.2

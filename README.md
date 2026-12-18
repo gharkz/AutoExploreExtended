@@ -21,7 +21,7 @@ System > Mod > AutoExplore Extended, or middle-click yourself. Every AutoExplore
 - Named restriction lists for gathering, mining and pickup.
 - Material filters per tool (pickaxe, axe, shovel): blacklist or whitelist.
 - Pickup filter by item kind: leave heavy loot behind (blacklist), or pick up only what you list (whitelist).
-- Wildcards in every list, following AutoExplore's rules: `*hammer*` matches anything with "hammer" in its name, `☆*` every miracle and godly item.
+- Wildcards in every list, following AutoExplore's rules: `*grass*` matches every kind of grass, `*soil*` soil block and its variants, `☆*` every miracle and godly item.
 - A checklist editor beside the raw list.
 
 ## Also

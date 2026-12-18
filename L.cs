@@ -290,10 +290,11 @@ namespace AutoExploreExtended
             ["(no * patterns in the list)"] = ("(リストに * パターンはありません)", "(列表中没有 * 模式)"),
             ["nothing here"] = ("該当なし", "无"),
             ["… {0} more"] = ("…ほか{0}件", "…另有{0}项"),
-            ["* matches any text (e.g. *hammer*)."] = ("* は任意の文字に一致します(例:*hammer*)。", "* 匹配任意文字(例如 *hammer*)。"),
-            ["Comma separated item ids or names (log, cut stone), or door for every door. * matches any text (e.g. *hammer*)."] =
-                ("カンマ区切りのアイテムIDまたは名前(log、cut stone)。door ですべての扉。* は任意の文字に一致します(例:*hammer*)。",
-                 "以逗号分隔的物品ID或名称(log、cut stone),door 表示所有门。* 匹配任意文字(例如 *hammer*)。"),
+            ["* matches any text (e.g. *grass* for every kind of grass)."] = ("* は任意の文字に一致します(例:*grass* ですべての種類の草)。", "* 匹配任意文字(例如 *grass* 表示所有种类的草)。"),
+            ["* matches any text (e.g. *soil* for soil block and its root and vine variants)."] = ("* は任意の文字に一致します(例:*soil* で soil block と根・つたの付いた種類)。", "* 匹配任意文字(例如 *soil* 表示 soil block 及其带根、带藤的变体)。"),
+            ["Comma separated item ids or names (log, cut stone), or door for every door. * matches any text (e.g. *garbage* for burnable and unburnable garbage)."] =
+                ("カンマ区切りのアイテムIDまたは名前(log、cut stone)。door ですべての扉。* は任意の文字に一致します(例:*garbage* で燃えるゴミと燃えないゴミ)。",
+                 "以逗号分隔的物品ID或名称(log、cut stone),door 表示所有门。* 匹配任意文字(例如 *garbage* 表示可燃和不可燃垃圾)。"),
             ["Not seen here (kept anyway): {0}"] = ("この場所には見当たりません（そのまま保持）：{0}", "此处未见（仍保留）：{0}"),
         };
     }

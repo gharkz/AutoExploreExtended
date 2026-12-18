@@ -38,7 +38,15 @@ namespace AutoExploreExtended
         internal static string Hint(ConfigEntryBase e)
         {
             string d = L.T(e.Description?.Description ?? "");
-            return d.Contains("*") ? d : (d + " " + L.T("* matches any text (e.g. *hammer*).")).Trim();
+            var cfg = Explorer.Instance?.AutoExplorerConfig;
+            if (cfg != null && e == cfg.PickupRestrictionList) return d; // AutoExplore's own *hammer* example fits pickup
+            // Elsewhere an example whose matches really share a word in that list (AutoExplore's says *hammer* for all three).
+            string tip = cfg != null && e == cfg.GatheringRestrictionList
+                ? L.T("* matches any text (e.g. *grass* for every kind of grass).")
+                : L.T("* matches any text (e.g. *soil* for soil block and its root and vine variants).");
+            int at = d.IndexOf("* matches any text", StringComparison.Ordinal);
+            if (at >= 0) d = d.Substring(0, at).TrimEnd();
+            return (d + " " + tip).Trim();
         }
 
         internal static TextAreaOptions For(ConfigEntryBase e)

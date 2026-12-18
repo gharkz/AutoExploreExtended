@@ -4,12 +4,15 @@
 
 AutoExplore Extended 1.3.2
 - List editors show the items each * pattern covers, under the text box, grouped by pattern (scrolls when long).
+- Wildcard examples that fit each list: *grass* for gathering, *soil* for mining and the home whitelist, *garbage* for the pickup filter.
 
 日本語
 - リスト編集で、各 * パターンに含まれるアイテムをテキスト欄の下にパターンごとに表示します（長い場合はスクロール）。
+- ワイルドカードの例を各リストに合うものにしました：採取は *grass*、採掘と拠点のホワイトリストは *soil*、拾う絞り込みは *garbage*。
 
 简体中文
 - 列表编辑器在文本框下方按模式分组显示每个 * 模式覆盖的物品（内容较长时可滚动）。
+- 通配符示例改为适合各列表的内容：采集用 *grass*，采矿和基地白名单用 *soil*，拾取筛选用 *garbage*。
 
 
 ## 1.3.1

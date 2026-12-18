@@ -107,7 +107,7 @@ namespace AutoExploreExtended
                 Label = L.T(kind), Cells = new[] { "", n == 0 ? L.T("(empty)") : L.F("{0} items", n), "" },
                 CellClick = new Action<UiRow, int>[] { null, (r, _) => TextArea.Open(L.T("Pickup") + " " + L.T(kind), e.Value ?? "",
                     text => { e.Value = string.Join(",", TextArea.Entries(text)); Refresh(); refresh(); },
-                    L.T("Comma separated item ids or names (log, cut stone), or door for every door. * matches any text (e.g. *hammer*)."), Options(e)), null },
+                    L.T("Comma separated item ids or names (log, cut stone), or door for every door. * matches any text (e.g. *garbage* for burnable and unburnable garbage)."), Options(e)), null },
             };
         }
 

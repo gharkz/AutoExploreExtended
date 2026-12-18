@@ -140,7 +140,9 @@ namespace AutoExploreExtended
             if (EClass._map != null)
                 foreach (var t in EClass._map.things)
                     if (!t.isNPCProperty && !t.IsInstalled) names.Add(t.GetName(NameStyle.Simple, 1));
-            names.AddRange(EClass.sources.things.rows.Select(r => r.GetName()).Where(n => !string.IsNullOrWhiteSpace(n)));
+            // Internal rows never lie around as loot: the ability holder and the map editor's lights and signs.
+            names.AddRange(EClass.sources.things.rows.Where(r => r.id != "ability" && !r.id.StartsWith("editor_") && !(r.tag != null && r.tag.Contains("editor")))
+                .Select(r => r.GetName()).Where(n => !string.IsNullOrWhiteSpace(n)));
             return names;
         }
 

@@ -405,11 +405,12 @@ namespace AutoExploreExtended
             bool both = Blast.kinds == null || Blast.kinds.Value == Blast.FlamKinds.Both;
             return EClass.pc.things.List(x => x.trait is TraitThrownExplosive && !x.isDestroyed && x.Num > 0 && (both || kind == null || x.id == kind), onlyAccessible: true);
         }
-        // Swapping puts the held stack back in your pack; with no room the game would drop it on the floor instead.
+        // Swapping puts the held stack back in your pack. A full pack is fine (the held stack keeps its slot); only an
+        // overflowing one (more items than slots) makes the game drop it, the same rule as changing hands yourself.
         private static bool RoomToSwap()
         {
-            if (HeldNow == null || !EClass.pc.things.IsFull()) return true;
-            Blast.Halt(L.T("AutoExplore stopped: your pack is full, so the flam stacks can't be swapped.")); return false;
+            if (HeldNow == null || !EClass.pc.things.IsOverflowing()) return true;
+            Blast.Halt(L.T("AutoExplore stopped: your pack is overflowing, so the flam stacks can't be swapped.")); return false;
         }
         private static Thing Next(Chara c, string id, SourceMaterial.Row mat, int hard)
         {

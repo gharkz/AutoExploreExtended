@@ -284,7 +284,7 @@ namespace AutoExploreExtended
             ["Holding flam or mega flam in Mining or Combined mode, blast walls from a safe distance instead of digging them. One item per blast; the next stack of the same kind is taken up when the held one runs out."] =
                 ("採掘モードか複合モードでフラムかメガフラムを持っていると、壁を掘る代わりに安全な距離から爆破します。1回の爆破で1個使い、手持ちがなくなると同じ種類の次の束を持ちます。",
                  "在采矿或综合模式下手持弗拉姆或超级弗拉姆时,从安全距离爆破墙壁,而不是挖掘。每次爆破使用一个;手中的用完后,会拿起同类的下一组。"),
-            ["AutoExplore stopped: your pack is full, so the flam stacks can't be swapped."] = ("AutoExplore停止:荷物がいっぱいで、フラムの束を持ち替えられません。", "AutoExplore已停止:背包已满,无法更换弗拉姆。"),
+            ["AutoExplore stopped: your pack is overflowing, so the flam stacks can't be swapped."] = ("AutoExplore停止:荷物があふれていて、フラムの束を持ち替えられません。", "AutoExplore已停止:背包已溢出,无法更换弗拉姆。"),
             ["AutoExplore stopped: out of flam."] = ("AutoExplore停止:フラムがなくなりました。", "AutoExplore已停止:弗拉姆用完了。"),
             ["AutoExplore stopped: no flam left hard enough for the walls here."] = ("AutoExplore停止:ここの壁を壊せる硬さのフラムがありません。", "AutoExplore已停止:没有足够坚硬、能炸开这里墙壁的弗拉姆了。"),
             ["Blast mining: flam kinds to use"] = ("爆破採掘:使うフラムの種類", "爆破采矿:使用的弗拉姆种类"),
